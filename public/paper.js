@@ -112,7 +112,7 @@ function createPaper(host,portrait,networks){
     }
   }
 
-  let upper,lower,width=0,height=0,registration=null,queued=false;
+  let upper,lower,width=0,height=0,registration=null,queued=false,lastJoin=-1;
   function warm(){
     if(width || queued)return;
     queued=true;
@@ -191,7 +191,10 @@ function createPaper(host,portrait,networks){
     shift(upper.print,travel-top);
     // Press the seam down from left to right as the two prints align.
     const join=126*ease(t,.69,.97);
-    lower.edge.style.maskImage='linear-gradient(to right,transparent '+(join-25)+'%,black '+join+'%)';
+    if(join!==lastJoin){
+      lower.edge.style.maskImage='linear-gradient(to right,transparent '+(join-25)+'%,black '+join+'%)';
+      lastJoin=join;
+    }
   }
   function stop(){
     if(host.hidden)return;

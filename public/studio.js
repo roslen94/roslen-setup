@@ -2,6 +2,20 @@
 (() => {
   const find = s => document.querySelector(s);
   const scene = find('.desktop-scene');
+  // The browser's native lazy threshold can include almost the entire
+  // catalogue. Stage only the rows approaching the viewport.
+  const upcoming=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      upcoming.unobserve(target);
+      if(target.dataset.src){
+        if(!target.hasAttribute('src'))target.src=target.dataset.src;
+      }
+      else target.classList.add('in-range');
+    }
+  },{rootMargin:'480px 0px'});
+  upcoming.observe(find('.gear'));
+  upcoming.observe(find('#mf-product-photo'));
   const W=1536,H=1024;
   function amazon(code){
     return {href:'https://link.amazon/'+code,affiliate:true};
@@ -54,10 +68,10 @@
       link.setAttribute('aria-label',action+' — '+name+' (nouvel onglet)');
       const photo=document.createElement('img');
       photo.alt='';
-      photo.loading='lazy';
       photo.decoding='async';
       const svg=['processeur','memoire','bureau'].includes(id);
-      photo.src='gear-'+id+(svg?'.svg':'.webp')+(id==='fauteuil'?'?v=42':'');
+      photo.dataset.src='gear-'+id+(svg?'.svg':'.webp')+(id==='fauteuil'?'?v=42':'');
+      upcoming.observe(photo);
       const visual=document.createElement('div');
       visual.className='kit-visual';
       visual.append(photo);
@@ -107,16 +121,15 @@
   const [prev,next]=controls.querySelectorAll('button');
   const narrow=matchMedia('(max-aspect-ratio:7/10) and (min-height:465px)');
   const centre=.484;
-  let drag=null, suppressClick=false;
+  let drag=null, suppressClick=false,panFrame=0;
 
   function bounds(){
     const width=scene.offsetWidth, half=viewport.clientWidth/2;
     return {left:Math.max(1,(centre-.04)*width-half),right:Math.max(1,(.96-centre)*width-half)};
   }
-  function pan(value,animate=false){
+  function pan(value,animate=false,{left,right}=bounds()){
     range.value=String(value);
     const ratio=range.valueAsNumber/100;
-    const {left,right}=bounds();
     viewport.classList.toggle('is-sliding',animate);
     viewport.style.setProperty('--pan-x',(-ratio*(ratio<0?left:right))+'px');
     prev.disabled=ratio===-1;
@@ -124,6 +137,8 @@
     range.setAttribute('aria-valuetext',ratio===0?'Centre':Math.round(Math.abs(ratio)*100)+' % à '+(ratio<0?'gauche':'droite'));
   }
   function reset(){
+    cancelAnimationFrame(panFrame);
+    panFrame=0;
     drag=null;
     viewport.classList.remove('is-dragging','is-sliding');
     viewport.style.removeProperty('--pan-x');
@@ -153,10 +168,16 @@
       suppressClick=true;
     }
     const offset=drag.offset-dx;
-    pan(100*offset/(offset<0?drag.left:drag.right));
+    drag.value=100*offset/(offset<0?drag.left:drag.right);
+    if(!panFrame)panFrame=requestAnimationFrame(flushPan);
   });
+  function flushPan(){
+    panFrame=0;
+    if(drag && !scene.inert)pan(drag.value,false,drag);
+  }
   function finish(e){
     if(drag?.id!==e.pointerId)return;
+    if(panFrame){cancelAnimationFrame(panFrame);flushPan()}
     viewport.classList.remove('is-dragging');
     drag=null;
   }
@@ -185,13 +206,16 @@
   },{root:viewport,rootMargin:'0px -6px',threshold:.8});
   function watchPins(){
     edgeObserver.disconnect();
-    if(narrow.matches)scene.querySelectorAll('.pin-core').forEach(core=>edgeObserver.observe(core));
+    if(!narrow.matches){reset();return}
+    if(!scene.inert)scene.querySelectorAll('.pin-core').forEach(core=>edgeObserver.observe(core));
   }
   watchPins();
   narrow.addEventListener('change',watchPins);
-  window.addEventListener('resize',()=>{
-    if(!narrow.matches)reset();
-    else if(!scene.inert)pan(range.valueAsNumber);
-  });
+  new MutationObserver(watchPins).observe(scene,{attributes:true,attributeFilter:['inert']});
+  function resizePan(){
+    if(narrow.matches && !scene.inert && range.valueAsNumber)pan(range.valueAsNumber);
+  }
+  if('ResizeObserver' in window)new ResizeObserver(resizePan).observe(viewport);
+  else window.addEventListener('resize',resizePan);
 })();
 

@@ -9,6 +9,19 @@
   transform:translate(-38.76302%,-2.246094%)
 }
 .desktop-scene[inert],.desktop-scene[inert] *{pointer-events:none}
+/* Keep the poster out of the first paint. Its layers can load behind
+   the social frame without being composited during the portrait zoom. */
+.hero:not(.prepare-desk) .frankfurt{display:none}
+.hero:not(.prepare-desk) .studio-plate:after{content:none;background:none}
+.hero:not(.opening-desk) #portrait :is(.frankfurt,.desk-detail,.print-finish,.studio-imprint),
+.hero:not(.opening-desk) #portrait .studio-plate:after{visibility:hidden}
+#portrait .desktop-scene[inert] .pin{display:none}
+/* Both radial masks are completely opaque on the cover. */
+.hero:not(.opening-desk) #portrait .frame{
+  mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),
+    linear-gradient(var(--photo-edge,transparent),#000 4%,#000 85%,transparent);
+  mask-composite:intersect
+}
 .stage-film,.studio-plate,.studio-photo,.desk-detail{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;display:block}
 .desk-detail{
   /* The original portrait, hair, glasses and earphone are visible through
@@ -45,10 +58,9 @@
 }
 .frankfurt{inset:0;clip-path:inset(0 0 28% 0)}
 :is(.hero.opening-desk,.paper) .stage-film{
-  mask-image:linear-gradient(rgb(0 0 0 / calc(1 - var(--desk-in))) 0 100%),url('studio-cut.svg');
+  mask-image:url('studio-cut.svg');
   mask-size:100% 100%;mask-repeat:no-repeat;
-  filter:grayscale(var(--desk-in)) brightness(calc(1 + .36 * var(--desk-in)))
-    contrast(calc(1 + .073 * var(--desk-in))) sepia(calc(.11 * var(--desk-in)))
+  filter:grayscale(1) brightness(1.36) contrast(1.073) sepia(.11)
 }
 .print-sun{
   position:absolute;left:6.5%;top:13%;width:55%;aspect-ratio:1;
@@ -254,4 +266,26 @@
 .hero.opening-desk .paper-cut,.hero.opening-desk .paper-piece:first-child{visibility:hidden}
 .paper canvas{display:block;position:absolute;left:0;width:100%;max-width:none}
 @media(prefers-reduced-motion:reduce){.paper{display:none}}
+
+@media (max-width:760px) and (orientation:portrait) and (min-height:465px){
+  .hero:not(.opening-desk) #portrait .studio-plate{visibility:hidden}
+  /* The same camera path as --photo-x/y/h above, on a fixed-size layer.
+     Use the original layout for both endpoints and the focus reticle. */
+  @supports (transform:scale(calc(2px / 1px))) or (transform:scale(tan(atan2(2px,1px)))){
+    .hero.zooming #portrait:not(.active) .desktop-scene{
+      /* Older WebKit supports the length ratio through trigonometry. */
+      --zoom:tan(atan2(var(--photo-h),var(--height)));
+      width:calc(var(--height) * 1536 / 611.65);
+      left:50%;top:0;
+      transform-origin:38.76302% 2.246094%;
+      transform:translate3d(calc(-38.76302% - var(--shift) * (1 - var(--progress))),
+        calc(-2.246094% + var(--top) * (1 - var(--progress)) + (50svh - var(--side) * .5) * var(--progress)),0)
+        scale(var(--zoom))
+    }
+    .hero.zooming #portrait:not(.active) .frame{--radius:calc(var(--height) * .273)}
+  }
+  @supports (transform:scale(calc(2px / 1px))){
+    .hero.zooming #portrait:not(.active) .desktop-scene{--zoom:calc(var(--photo-h) / var(--height))}
+  }
+}
 

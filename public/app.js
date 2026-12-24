@@ -10,6 +10,49 @@ const sky=q('.sky'), opening=q('.opening');
 const networkStop = q('#reseaux'), track = q('.hero-track');
 const deskStop=q('#studio'), desk=q('.desktop-scene'), bar=q('.hero-bar');
 
+// Only the desktop cover blends into the unprinted desk before the tear.
+// On phones the first gesture leaves a full stop to fetch and decode it.
+const phoneCover=matchMedia('(max-width:760px) and (orientation:portrait) and (min-height:465px)');
+const plate=desk.querySelector('.studio-photo');
+let preparing=false,deskReady=false;
+function loadPlate(){
+  if(!plate.hasAttribute('src'))plate.src=plate.dataset.src;
+}
+function prepareDesk(){
+  if(preparing)return;
+  preparing=true;
+  loadPlate();
+  const detail=desk.querySelector('.desk-detail');
+  detail.src=detail.dataset.src;
+  const layers=[plate,detail];
+  for(const src of ['francfort.webp','desk-corner.webp','studio-cut.svg']){
+    const image=new Image();
+    image.src=src;
+    layers.push(image);
+  }
+  hero.classList.add('prepare-desk');
+  Promise.all(layers.map(img=>img.decode?.().catch(()=>{}))).then(()=>{
+    deskReady=true;
+    onScroll();
+  });
+}
+if(!phoneCover.matches)loadPlate();
+phoneCover.addEventListener('change',()=>{if(!phoneCover.matches)loadPlate()});
+if(['#reseaux','#focus','#studio'].includes(location.hash))prepareDesk();
+
+// Read the sticky track on layout changes, never between animation writes.
+const metrics={};
+function measureIntro(){
+  metrics.top=track.getBoundingClientRect().top+scrollY;
+  metrics.social=networkStop.offsetTop;
+  metrics.studio=deskStop.offsetTop;
+  metrics.height=hero.clientHeight;
+  metrics.width=hero.clientWidth;
+  metrics.end=opening.clientHeight;
+}
+measureIntro();
+const trackPosition=()=>Math.max(0,scrollY-metrics.top);
+
 // The two stills have the same camera framing. Only the reveal mask moves.
 let pinned = false, touchStart = null, following = false;
 function revealAt(x, y) {
@@ -60,7 +103,7 @@ window.addEventListener('resize',endHover);
 // A single long gesture can reach the social frame or the desk, never
 // skip across them. From the desk onward scrolling is completely native.
 function createIntroStops() {
-  let position=Math.max(0,-track.getBoundingClientRect().top);
+  let position=trackPosition();
   let destination=null, parkedAt=null, lastWheel=-Infinity;
   function brake(e) {
     if(e.deltaY>0 && !e.ctrlKey && e.cancelable && !q('dialog[open]')) e.preventDefault();
@@ -73,8 +116,8 @@ function createIntroStops() {
   }
   function begin() {
     release();
-    if(position<networkStop.offsetTop-1)destination=networkStop;
-    else if(position<deskStop.offsetTop-1)destination=deskStop;
+    if(position<metrics.social-1)destination='social';
+    else if(position<metrics.studio-1)destination='studio';
   }
   window.addEventListener('wheel',e=>{
     if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || q('dialog[open]')) return;
@@ -103,7 +146,7 @@ function createIntroStops() {
   return y=>{
     position=y;
     if(!destination)return y;
-    const stop=destination.offsetTop;
+    const stop=metrics[destination];
     if(y<stop-1)return y;
     if(parkedAt===null){
       parkedAt=performance.now();
@@ -125,13 +168,18 @@ const ramp=(v,start,end)=>{
   return t*t*(3-2*t);
 };
 const signoff=q('.signoff'),stage=signoff.querySelector('.signoff-stage');
-let lastScale='';
+let lastScale='',nearSignoff=false;
+new IntersectionObserver(([entry])=>{
+  nearSignoff=entry.isIntersecting;
+  if(nearSignoff)onScroll();
+  else header.classList.remove('signing-off');
+},{rootMargin:'320px 0px'}).observe(signoff);
 function updateSignoff(){
   const {top,height}=signoff.getBoundingClientRect();
+  const screen=stage.clientHeight;
   header.classList.toggle('signing-off',top<=1);
   if(top>=innerHeight)return;
   // Start as the ink enters view. The extra scroll ends at the page bottom.
-  const screen=stage.clientHeight;
   const start=screen*.62;
   const progress=reduce.matches?1:ramp(start-top,0,start+height-screen-1);
   const scale=(.3+.7*progress).toFixed(5);
@@ -142,14 +190,18 @@ function updateSignoff(){
 }
 let lastFrame='',pending=false;
 let motion=null, phase=0, inDesk=false;
+let beyondIntro=false;
 function updateScroll(time=0) {
-  updateSignoff();
+  const y=introStop(trackPosition());
+  if(nearSignoff)updateSignoff();
   if(following && !touchStart) endHover();
-  const y=introStop(Math.max(0,-track.getBoundingClientRect().top));
-  const a=networkStop.offsetTop-1,b=deskStop.offsetTop-1;
+  if(y>0 && y<metrics.end+metrics.height && !preparing)prepareDesk();
+  if(y>metrics.end && beyondIntro && !motion)return;
+  beyondIntro=y>metrics.end;
+  const a=metrics.social-1,b=metrics.studio-1;
   const p=reduce.matches?Number(y>=a*.52):ramp(y,0,a);
-  const enter=inDesk ? y>a+2 : y>=b;
-  const snap=!time || !paper || reduce.matches || document.hidden || y>b+hero.clientHeight*.08 || y<a*.46;
+  const snap=!time || !paper || reduce.matches || document.hidden || y>b+metrics.height*.08 || y<a*.46;
+  const enter=inDesk ? y>a+2 : y>=b && (snap || deskReady);
   if(snap){
     motion=null;
     inDesk=enter;
@@ -172,17 +224,19 @@ function updateScroll(time=0) {
   // The seam can finish closing over the real, clickable wide shot.
   const busy=motion!==null;
   const setup=busy ? phase>=paper.joined : inDesk;
-  const state=p.toFixed(5)+':'+setup+':'+busy;
-  header.classList.toggle('compact', p>.32);
-  header.classList.toggle('framed',p>.32 && y<opening.clientHeight-hero.clientHeight*.18);
+  const progress=p.toFixed(5);
+  const state=progress+':'+setup+':'+busy;
+  header.classList.toggle('framed',p>.32 && y<metrics.end-metrics.height*.18);
   if(lastFrame===state){
     if(motion)paper.draw(phase);
     return;
   }
   lastFrame=state;
-  hero.style.setProperty('--progress',p.toFixed(5));
+  header.classList.toggle('compact', p>.32);
+  hero.classList.toggle('zooming',progress>0 && progress<1 && !setup);
+  hero.style.setProperty('--progress',progress);
   hero.style.setProperty('--expand',Number(setup));
-  sky.style.setProperty('--progress',p.toFixed(5));
+  sky.style.setProperty('--progress',progress);
   sky.style.setProperty('--desk-in',Number(setup));
   const links=p>.68 && !setup && !busy;
   hero.classList.toggle('framed',p>.4);
@@ -192,7 +246,7 @@ function updateScroll(time=0) {
   if(networks.inert===links)networks.inert=!links;
   if(desk.inert===setup)desk.inert=!setup;
   if(mobileStudio.inert===setup)mobileStudio.inert=!setup;
-  bar.inert=setup || busy;
+  if(bar.inert!==(setup || busy))bar.inert=setup || busy;
   if(bar.inert)touchStart=null;
   if(motion)paper.draw(phase);
   else if(links && !reduce.matches)paper?.warm();
@@ -208,11 +262,18 @@ function onScroll(){
   requestAnimationFrame(time=>{pending=false;updateScroll(time)});
 }
 window.addEventListener('scroll',onScroll,{passive:true});
-window.addEventListener('resize',()=>{
-  paper?.resize();
+function layoutChanged(){
+  const {width,height}=metrics;
+  measureIntro();
+  if(width!==metrics.width || height!==metrics.height)paper?.resize();
   if(motion)onScroll();
   else updateScroll();
-});
+}
+if('ResizeObserver' in window){
+  const observer=new ResizeObserver(layoutChanged);
+  observer.observe(hero);
+  observer.observe(track);
+}else window.addEventListener('resize',layoutChanged);
 reduce.addEventListener('change',()=>updateScroll());
 updateScroll();
 
