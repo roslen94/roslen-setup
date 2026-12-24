@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 325" width="600" height="325">
+ <defs>
+  <linearGradient id="silver" x2=".7" y2=".5">
+   <stop stop-color="#59585a"/><stop offset=".2" stop-color="#b1b2b4"/><stop offset=".28" stop-color="#d8d8dc"/><stop offset=".6" stop-color="#7b7c82"/><stop offset="1" stop-color="#414142"/>
+  </linearGradient>
+  <linearGradient id="black" x2=".25" y2="1">
+   <stop stop-color="#73747a"/><stop offset=".38" stop-color="#303133"/><stop offset=".86" stop-color="#131415"/><stop offset="1" stop-color="#383839"/>
+  </linearGradient>
+  <pattern id="teeth" width="3.15" height="10" patternUnits="userSpaceOnUse">
+   <path stroke="#e9b64b" stroke-width="2.4" d="M1.5 0v10"/>
+  </pattern>
+  <pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse">
+   <path stroke="#abacae" d="m0 0 4 4"/>
+  </pattern>
+  <g id="module">
+    <path d="M4 23h486v103H4z" fill="#17181a"/>
+    <path d="M14 109H486v15H262v-7h-5v7H14z" fill="url(#teeth)"/>
+    <path d="M0 5 6 0h474l13 6v100l-5 5H0Z" fill="#121316"/>
+    <path d="M0 5h486v99H0z" fill="url(#black)" stroke="#333338" stroke-width="2"/>
+    <path d="M2 5h338l-19 18H129l52 74H54L2 75Z" fill="url(#silver)"/>
+    <path d="M2 5h127l45 60H2Z" fill="url(#rib)" opacity=".6"/>
+    <path d="M0 21h76l57 79H0Z" fill="url(#black)"/>
+    <path d="m74 21 58 79h-7L61 21zM330 23 350 5h111l-17 18Z" fill="#d3221b"/>
+    <path d="M207 80h184l68-50h27v72H185Z" fill="url(#silver)"/>
+    <path d="M210 89h186l70-51" stroke="#262628" fill="none" stroke-width="4"/>
+    <path d="M249 5h237M1 6h120" stroke="#e4e6f4" stroke-width="1.5"/>
+    <path d="M16 43 40 56 65 43 52 69 40 80 28 69Zm10 8 8 14 6 6 6-6 8-14-14 8Z" fill="#eee" fill-rule="evenodd"/>
+    <text x="189" y="67" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="36" letter-spacing="6" fill="#f3f1ed">VIPER</text>
+    <text x="332" y="66" font-family="Arial,sans-serif" font-weight="bold" font-size="10" fill="#f5f5f5">VENOM</text>
+  </g>
+ </defs>
+ <use href="#module" transform="translate(12 110) rotate(-11) skewX(-5)"/>
+ <use href="#module" transform="translate(68 171) rotate(-3) skewX(-4)"/>
+</svg>

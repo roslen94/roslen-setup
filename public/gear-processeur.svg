@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="424" viewBox="0 0 460 424">
+ <defs>
+  <linearGradient id="metal" x2=".8" y2="1">
+   <stop stop-color="#9f9e96"/><stop offset=".18" stop-color="#e9e9e5"/><stop offset=".5" stop-color="#b9b9b7"/><stop offset=".8" stop-color="#efefed"/><stop offset="1" stop-color="#acaaa0"/>
+  </linearGradient>
+  <linearGradient id="edge" x2=".1" y2="1">
+   <stop stop-color="#f8f6ea"/><stop offset=".5" stop-color="#7c817e"/><stop offset="1" stop-color="#43494c"/>
+  </linearGradient>
+  <pattern id="parts" width="20" height="18" patternUnits="userSpaceOnUse">
+   <rect x="3" y="3" width="14" height="9" fill="#998255"/><path d="M5 8h10" stroke="#291f13" stroke-width="8"/>
+  </pattern>
+  <path id="die" d="M38 6h52l4 24h108l4-24h52v29h28v48h-25v44h25v42h-25v44h25v48h-28v29h-52l-4-24H94l-4 24H38v-29H10v-48h25v-44H10v-42h25V83H10V35h28Z" stroke-linejoin="round"/>
+ </defs>
+ <g transform="translate(230 208) rotate(-17) scale(1.11 .992) skewX(5) translate(-148 -148)">
+  <rect x="-3" y="13" width="302" height="302" rx="4" fill="#141d19"/>
+  <rect x="-3" y="6" width="302" height="302" rx="4" fill="#215046" stroke="#d4ab59" stroke-width="2.5"/>
+  <rect x="2" y="9" width="292" height="292" fill="url(#parts)"/>
+  <use href="#die" y="13" fill="#292923" stroke="#171814" stroke-width="7"/>
+  <use href="#die" y="6" fill="url(#edge)" stroke="#626562" stroke-width="5"/>
+  <use href="#die" fill="url(#metal)" stroke="#fff" stroke-width="2"/>
+  <g font-family="Arial,sans-serif" fill="#343535">
+   <text x="54" y="79" font-weight="bold" font-size="18">AMD Ryzen 7 7700X3D</text>
+   <text x="49" y="150" font-size="52" letter-spacing="3">RYZEN</text>
+   <text x="52" y="185" font-size="15" font-weight="bold">AMD</text>
+   <path fill="#313331" d="M53 198h7v8h-7zm10 0h19v4H63zm0 7h4v11h-4zm8 0h5v19h-5zm9 1h3v7h-3zm-28 5h7v13h-7zm11 8h5v3h-5zm16 0h4v5h-4z"/>
+   <path d="M98 202H232M98 211h96M98 220h120" stroke="#565852" stroke-width="3" stroke-dasharray="2 1 4 2"/>
+  </g>
+ </g>
+</svg>

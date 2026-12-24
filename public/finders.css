@@ -1,0 +1,190 @@
+/* Full-width tools follow the contrast, scale and line work of the setup. */
+.finder{position:relative;isolation:isolate;overflow:clip;display:grid;grid-template-columns:46% 49%;justify-content:space-between;align-content:center;align-items:center}
+.finder [hidden]{display:none}
+.finder > *{min-width:0}
+.finder-kicker,.tool-label,.sens-heading>span,.sens-fields label,.sens-option>span,.grip-choice strong{
+  text-transform:uppercase;letter-spacing:.035em;font-weight:800;font-size:.94rem;line-height:1.2
+}
+.finder-kicker{display:flex;align-items:center;gap:12px;margin-bottom:clamp(20px,1.9vw,36px);font-size:.875rem;letter-spacing:.075em}
+.finder-kicker:before{content:"";width:6px;height:1.08em;background:var(--accent);box-shadow:9px 0 var(--accent);margin:0 10px 0 3px;transform:skewX(-19deg)}
+.finder .display{font-size:clamp(3.2rem,6.35vw,12rem);line-height:.86}
+.finder button,.finder input,.finder a,.finder summary{scroll-margin-block:96px 34px}
+.finder :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.finder [tabindex="-1"]:focus,.tool-input input:focus{outline:none}
+.finder-cta{width:100%;margin-top:24px;min-height:56px}
+.finder-error{color:#ffac80;font-size:.95rem;font-weight:650;margin-top:12px}
+.tool-input{display:flex;align-items:center;gap:8px;min-width:0}
+.tool-input input{
+  min-width:0;width:100%;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;
+  font-variant-numeric:tabular-nums;padding:0;border:none;appearance:textfield;border-radius:0
+}
+.tool-input input::placeholder{color:inherit;opacity:.5}
+.tool-input input::-webkit-inner-spin-button,.tool-input input::-webkit-outer-spin-button{appearance:none;margin:0}
+/* Mouse finder */
+.mouse-finder{
+  background:radial-gradient(ellipse 52% 87% at 75% 48%,#57230c 0,#2b1409 41%,transparent 84%),#100e0c;
+  grid-template-areas:"head visual" "form visual";grid-template-rows:auto auto;
+  padding-top:clamp(110px,8.5vw,176px);padding-bottom:clamp(74px,7vw,144px)
+}
+.mouse-finder:before,.sens-finder:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('lines.svg') center/cover no-repeat;opacity:.52;
+  mask-image:linear-gradient(to right,#0003,transparent 28%,#000 85%)
+}
+.finder-head{grid-area:head;align-self:end}
+.mouse-form{grid-area:form;align-self:start;margin-top:clamp(32px,3vw,60px);max-width:780px}
+.measure-line{display:flex;align-items:center;gap:clamp(14px,1.4vw,36px);margin-top:10px}
+.measure-line .tool-input{
+  flex:0 0 31%;padding:0 1.05rem;height:68px;border:1px solid #fff4;border-radius:var(--round);
+  font-weight:800;letter-spacing:-.05em;font-size:clamp(1.7rem,2.4vw,3rem);background:#fff1
+}
+.measure-line .tool-input:focus-within,.measure-line .tool-input:has([aria-invalid]){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.measure-line .tool-input span{letter-spacing:0;font-size:1rem;font-weight:650;color:#ff965d}
+#mf-help{max-width:32ch;font-size:clamp(.94rem,1.12vw,1.25rem);line-height:1.36;color:#d9d4cd;text-wrap:pretty}
+.hand-guide{width:56px;flex-shrink:0;margin-left:auto;color:#dfd7cb}
+.grips{padding:0;margin:clamp(25px,2.1vw,48px) 0 0;min-width:0;border:none}
+.grips legend{padding:0}
+.grip-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px);margin-top:14px}
+.grip-options label{position:relative;cursor:pointer}
+.grip-options input{position:absolute;left:50%;top:50%;width:1px;height:1px;opacity:0}
+.grip-choice{
+  min-height:122px;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:#ffffff06;border:1px solid #fff4;border-radius:var(--round);padding:11px 2px 14px;
+  transition:background .18s,border-color .18s
+}
+.grip-choice svg{width:68%;max-width:103px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:7px}
+.grip-choice .touch{stroke:var(--accent);stroke-width:4}
+.grip-choice strong{font-size:1rem;letter-spacing:-.02em}
+.grip-choice small{font-size:.875rem;margin-top:4px;color:#c5bdb5}
+.grip-options label:hover .grip-choice{border-color:#ff945a}
+.grip-options input:checked+.grip-choice{background:#ff65161f;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.grip-options input:checked+.grip-choice strong{color:#ff884b}
+.grip-options input:focus-visible+.grip-choice{outline:2px solid var(--cream);outline-offset:4px}
+.mouse-display{
+  grid-area:visual;justify-self:center;width:min(100%,780px);
+  display:flex;flex-direction:column;align-items:center;gap:12px
+}
+.mouse-display .btn{position:relative;width:min(100%,clamp(150px,15vw,230px))}
+.mouse-display:not([href]) .btn{visibility:hidden}
+.mouse-display[href]:hover .btn{background:var(--cream)}
+.mouse-finder .mouse-display:focus-visible{outline:none}
+.mouse-display:focus-visible .btn{outline:3px solid var(--cream);outline-offset:4px}
+.mouse-art{position:relative;display:grid;place-items:center;isolation:isolate;width:min(100%,47vw,780px);aspect-ratio:1;margin:auto;pointer-events:none}
+.mouse-art:before{
+  content:"";position:absolute;inset:-16%;z-index:-1;
+  background:radial-gradient(closest-side,#ff8230 5%,#fd5010b8 33%,#ec460644 54%,transparent 89%)
+}
+.mouse-dial{position:absolute;inset:0;width:100%;height:100%;color:#ff762e}
+.mouse-illustration{position:absolute;width:72%;height:76%;object-fit:contain;transform:rotate(26deg);filter:drop-shadow(20px 34px 16px #2b0d02ad) drop-shadow(4px 8px 8px #2e0d00a6)}
+.mouse-illustration.recommended{transform:rotate(8deg)}
+#mf-amazon-link{background:var(--cream);color:var(--ink)}
+#mf-amazon-link:hover{background:var(--accent)}
+/* Sensitivity */
+.sens-finder{color:var(--ink);background:var(--cream);padding-block:clamp(110px,9vw,176px);grid-template-columns:46% 45%}
+.sens-finder:before{background-image:url('relief.svg');opacity:.09;mask-image:linear-gradient(90deg,black,transparent 80%)}
+.sens-guide>p:not(.finder-kicker){font-size:clamp(1.1rem,1.45vw,1.68rem);line-height:1.4;max-width:38ch;letter-spacing:-.02em;font-weight:525;margin-block:clamp(24px,2.5vw,46px) 16px;text-wrap:pretty}
+.sens-guide details{max-width:54ch}
+.sens-guide summary{display:flex;align-items:center;gap:10px;width:fit-content;font-weight:760;cursor:pointer;min-height:44px}
+.sens-guide summary::-webkit-details-marker{display:none}
+.sens-guide summary:before{content:"";width:20px;height:20px;background:linear-gradient(var(--ink) 0 0) center/2px 12px no-repeat,linear-gradient(var(--ink) 0 0) center/12px 2px no-repeat,var(--accent);border-radius:50%}
+.sens-guide details[open] summary:before{background-size:0 0,12px 2px}
+.sens-guide details p{margin-block:10px;line-height:1.5;color:#443f3a}
+.sens-tool{scroll-margin-block:94px 30px}
+.sens-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sens-heading h3{font-size:clamp(1.3rem,2.05vw,3.3rem);font-weight:900;letter-spacing:-.05em}
+.sens-heading>span{letter-spacing:-.005em}
+#psa-progress{display:flex;gap:6px;margin:14px 0 32px}
+#psa-progress i{height:6px;flex:1;background:#19151126;transform:skew(-20deg)}
+#psa-progress .done{background:var(--ink)}
+#psa-progress .current{background:var(--accent)}
+.sens-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%}
+.sens-fields label,.sens-option>span{letter-spacing:0;font-size:.92rem}
+.sens-fields .tool-input,.sens-option strong{
+  font-size:clamp(2rem,3.5vw,4.9rem);font-weight:820;letter-spacing:-.058em;line-height:1.1;
+  border-bottom:2px solid var(--ink);margin-top:8px;padding:4px 0 12px
+}
+.sens-fields .tool-input:focus-within,.sens-fields .tool-input:has([aria-invalid]){border-color:#b84102}
+.sens-tool p{font-size:1.03rem;line-height:1.42;letter-spacing:-.01em;color:#534c46;text-wrap:pretty}
+#psa-start-help{margin-top:19px}
+.sens-tool .finder-error{color:#a63600}
+.sens-tool .finder-cta:hover{background:var(--ink);color:var(--cream)}
+#psa-round-panel .sens-fields{margin-top:22px}
+.sens-option strong{display:block;font-size:clamp(1.8rem,3.18vw,4.6rem);font-variant-numeric:tabular-nums;border:0;padding:0}
+.sens-option .btn{width:100%;padding-inline:6px;margin-top:10px}
+.sens-copy,.sens-navigation button{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:700;font-size:.95rem}
+.sens-copy:hover,.sens-navigation button:hover{text-decoration:underline;text-underline-offset:4px}
+.sens-copy svg{width:1.05em}
+.sens-navigation{display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-top:11px}
+#psa-reset{margin-left:auto}
+#psa-final-value{font-size:clamp(3.4rem,6.6vw,9rem);letter-spacing:-.07em;font-weight:900;line-height:1}
+#psa-final-dpi{font-weight:730;color:var(--ink);margin-block:10px 16px}
+.sens-notice:not(:empty){font-weight:700;margin-top:12px}
+#psa-manual{color:var(--ink);background:white;border:1px solid var(--ink);font:inherit;padding:9px;width:100%;margin-top:8px}
+.menu-surface{gap:clamp(12px,2.3svh,32px)}
+.menu-surface nav{font-size:clamp(1.7rem,min(8.35vw,7.3svh),10rem);line-height:1}
+@media(min-width:851px) and (max-width:1100px){
+  .finder{grid-template-columns:49% 46%}
+  .measure-line .tool-input{flex-basis:32%;padding-inline:.75rem}
+  .hand-guide{width:46px}
+  .grip-choice small{font-size:.82rem}
+  .sens-option .btn{font-size:.84rem}
+}
+@media(min-width:851px) and (max-height:800px){
+  .mouse-finder{padding-block:94px 65px}
+  .finder .display{font-size:min(6.35vw,11.4svh)}
+  .finder-kicker{margin-bottom:20px}
+  .mouse-form{margin-top:27px}
+  .mouse-display .mouse-art{max-width:69svh}
+  .grips{margin-top:20px}
+  .grip-choice{min-height:110px;padding:8px 1px 10px}
+  .grip-choice svg{max-width:90px}
+  .finder-cta{margin-top:20px}
+}
+@media(max-width:850px){
+  .finder{grid-template-columns:100%;padding-top:96px;padding-bottom:64px}
+  .finder .display{font-size:8.65vw}
+  .finder-kicker{font-size:.78rem;margin-bottom:16px;letter-spacing:.035em}
+  .mouse-finder{grid-template-columns:62% 38%;grid-template-areas:"head visual" "form form";background-position:center}
+  .finder-head{align-self:center}
+  .mouse-art{width:100%;max-width:286px}
+  .mouse-display{gap:8px;max-width:286px}
+  .mouse-display .btn{width:min(100%,140px);min-height:44px}
+  .mouse-form{width:100%;max-width:none;margin-top:28px}
+  .measure-line .tool-input{flex:0 0 26%;min-width:115px;height:60px}
+  #mf-help{max-width:38ch}
+  .sens-finder{gap:34px}
+  .sens-guide>p:not(.finder-kicker){margin-block:22px 10px;font-size:1.06rem;max-width:56ch}
+  .sens-guide details{max-width:100%}
+  .sens-option strong,.sens-fields .tool-input{font-size:clamp(1.75rem,7.5vw,3rem)}
+  .menu-surface nav{font-size:min(9vw,7.4svh)}
+}
+@media(max-width:550px){
+  .finder .display{font-size:8.45vw;font-stretch:100%}
+  .sens-finder .display{font-size:13vw}
+  .finder-cta{min-height:52px;margin-top:18px}
+  .finder-kicker{font-size:.75rem}
+  .measure-line{gap:11px}
+  .measure-line .tool-input{min-width:106px;padding-inline:8px;gap:3px;font-size:1.4rem}
+  .measure-line .tool-input span{font-size:.88rem}
+  #mf-help{font-size:.875rem;line-height:1.28}
+  .hand-guide{width:38px}
+  .grip-choice{min-height:106px;padding:10px 2px}
+  .grip-choice svg{width:78%}
+  .grip-choice strong{font-size:.87rem}
+  .grip-choice small{font-size:.75rem;line-height:1.25}
+  .sens-fields label,.sens-option>span,.sens-heading>span{font-size:.84rem}
+  #psa-progress{margin-bottom:20px}
+  .sens-option .btn{font-size:.79rem;min-height:48px}
+  .sens-navigation button{font-size:.86rem}
+}
+@media(max-width:385px){
+  .hand-guide{display:none}
+  .finder-head .finder-kicker{font-size:.75rem;letter-spacing:0;gap:6px}
+  .grip-choice strong{font-size:.8rem}
+  .grip-options{gap:5px}
+  .grip-choice small{max-width:10ch;text-align:center}
+  .sens-option .btn{font-size:.73rem}
+  .sens-navigation{gap:5px}
+  .sens-navigation button{font-size:.79rem}
+  .sens-option strong{font-size:7vw}
+}

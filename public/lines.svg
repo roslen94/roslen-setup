@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="ember">
+      <stop stop-color="#ef490b" stop-opacity=".85"/>
+      <stop offset=".18" stop-color="#ff7629" stop-opacity=".48"/>
+      <stop offset=".35" stop-color="#e8510d" stop-opacity=".06"/>
+      <stop offset=".65" stop-color="#e8510d" stop-opacity=".06"/>
+      <stop offset=".82" stop-color="#ff7629" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ef490b" stop-opacity=".85"/>
+    </linearGradient>
+    <path id="line" d="M-120 907 C150 760 102 186 360 278 S520 552 795 452 S1070 863 1280 684 S1440 177 1710 66"/>
+    <g id="band">
+      <use href="#line"/>
+      <use href="#line" transform="translate(-9 -13)"/>
+      <use href="#line" transform="translate(-18 -26)"/>
+      <use href="#line" transform="translate(-27 -39)"/>
+      <use href="#line" transform="translate(-36 -52)"/>
+      <use href="#line" transform="translate(-45 -65)"/>
+    </g>
+  </defs>
+  <g stroke="url(#ember)" stroke-width="1.15">
+    <use href="#band" opacity=".22" transform="translate(144 208)"/>
+    <use href="#band" opacity=".42" transform="translate(90 130)"/>
+    <use href="#band" opacity=".72" transform="translate(36 52)"/>
+    <use href="#band" opacity=".44" transform="translate(-18 -26)"/>
+    <use href="#band" opacity=".24" transform="translate(-72 -104)"/>
+    <use href="#band" opacity=".12" transform="translate(-126 -182)"/>
+    <path stroke-dasharray="3 7" d="M-70 258Q192 670 330 726T454 1010M1205 -54Q1115 165 1360 250T1670 380"/>
+  </g>
+</svg>

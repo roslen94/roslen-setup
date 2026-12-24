@@ -1,0 +1,257 @@
+/* The desk sits in the same coordinate system as the square portrait.
+   The 1672 by 941 portrait is registered at 0.65 scale with offset (52,23). */
+.opening{position:relative;isolation:isolate;background:#100e0c}
+.atmosphere{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:clip}
+.sky{position:sticky;top:0;height:100svh;overflow:hidden;--progress:0;background:radial-gradient(ellipse at 48% 46%,#4a1d0d 0%,#20110b 39%,#100e0c 78%)}
+.desktop-scene{
+  position:absolute;isolation:isolate;left:var(--photo-x);top:var(--photo-y);
+  width:calc(var(--photo-h) * 1536 / 611.65);aspect-ratio:3/2;
+  transform:translate(-38.76302%,-2.246094%)
+}
+.desktop-scene[inert],.desktop-scene[inert] *{pointer-events:none}
+.stage-film,.studio-plate,.studio-photo,.desk-detail{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;display:block}
+.desk-detail{
+  /* The original portrait, hair, glasses and earphone are visible through
+     this window. Only the hands, sleeves and equipment take the new plate. */
+  /* Include the plain fabric all the way up to the shoulder seam. */
+  mask-image:linear-gradient(to right,#000 18%,transparent 23%,transparent 55%,#000 61%),
+    linear-gradient(transparent 45%,#000 50%),
+    radial-gradient(ellipse 10% 12% at 30% 51%,#000 65%,transparent);
+  mask-composite:add,add;
+  opacity:var(--desk-in)
+}
+.studio-plate{
+ opacity:var(--backdrop);
+ mask-image:linear-gradient(transparent,#000 3.5%,#000 97%,transparent),linear-gradient(to right,transparent,#000 5%,#000 96%,transparent);
+ mask-composite:intersect
+}
+.studio-plate::after{
+  /* Continue the exposed left edge (694,772)–(682,798) beneath the
+     sleeve to the front corner (593,989) on the 1536 × 1024 plate. */
+  content:"";position:absolute;pointer-events:none;
+  left:28.64583%;bottom:0;width:20.50781%;height:8.984375%;
+  background:linear-gradient(to right,#080504 23.3%,transparent 35%),
+    url('desk-corner.webp') 100% 110.2% / 76.8254% 276.087% no-repeat,#080504;
+  mask-image:linear-gradient(to right,transparent,#000 14%,#000 60%,transparent 88%),
+    linear-gradient(transparent,#000 18%,#000 70%,transparent 83%);
+  mask-composite:intersect;
+  opacity:var(--desk-in)
+}
+/* A two-ink poster. The skyline, print and type travel with the desk.
+   Only the studio phase cuts out the foreground and takes out its colour. */
+.hero .afterglow{background:var(--night)}
+.frankfurt,.print-finish,.studio-imprint{
+  position:absolute;pointer-events:none;opacity:var(--desk-in)
+}
+.frankfurt{inset:0;clip-path:inset(0 0 28% 0)}
+:is(.hero.opening-desk,.paper) .stage-film{
+  mask-image:linear-gradient(rgb(0 0 0 / calc(1 - var(--desk-in))) 0 100%),url('studio-cut.svg');
+  mask-size:100% 100%;mask-repeat:no-repeat;
+  filter:grayscale(var(--desk-in)) brightness(calc(1 + .36 * var(--desk-in)))
+    contrast(calc(1 + .073 * var(--desk-in))) sepia(calc(.11 * var(--desk-in)))
+}
+.print-sun{
+  position:absolute;left:6.5%;top:13%;width:55%;aspect-ratio:1;
+  background:#ff5515;border-radius:50%;overflow:hidden
+}
+.print-sun:after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle,#20140d 20%,transparent 27%) 0 0/5px 5px,
+    radial-gradient(circle,#20140d 20%,transparent 27%) 2.5px 2.5px/5px 5px;
+  mask-image:linear-gradient(159deg,#000,transparent 30%,transparent 41%,#000 82%)
+}
+.main-bank{
+  position:absolute;left:9.6%;top:18.3%;width:83%;aspect-ratio:1860/846;
+  mask-image:url('main-silhouette.svg'),linear-gradient(#000 60%,transparent 98%),
+    linear-gradient(to right,transparent,#000 5%,#000 93%,transparent);
+  mask-repeat:no-repeat;mask-size:100% 100%;mask-composite:intersect,intersect;
+  background:#ff6b22;isolation:isolate
+}
+.main-bank:before{
+  content:"";position:absolute;inset:0;
+  background:url('francfort.webp') center / 100% 100% no-repeat;
+  filter:grayscale(1) brightness(2.4) contrast(1.38);mix-blend-mode:multiply
+}
+.main-bank:after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(165deg,#161412 0 .8px,transparent 1px 3px);opacity:.43
+}
+.studio-imprint{
+  left:55.5%;top:6%;width:30%;color:var(--cream);
+  transform:rotate(-5deg);
+  container-type:inline-size
+}
+.studio-imprint svg{display:block;width:100%;height:auto;aspect-ratio:4.5}
+.studio-imprint img{position:absolute;width:39%;top:43%;right:-4%;transform:rotate(-4deg)}
+.studio-imprint>span,.studio-word>span{
+  display:flex;align-items:center;gap:2%;margin:2.5% 0 0 .4%;
+  text-transform:uppercase;line-height:1;font-size:clamp(.75rem,3.98cqw,1.375rem);
+  font-weight:730;letter-spacing:.066em;font-stretch:94%
+}
+.studio-imprint>span:before,.studio-word>span:before{
+  content:"";width:11%;height:.84em;background:repeating-linear-gradient(90deg,var(--accent) 0 12%,transparent 12% 18%);
+  transform:skewX(-20deg)
+}
+@container (max-width:16.5rem){
+  .location-full{display:none}
+}
+.print-finish{
+  inset:0;background:url('press.svg') repeat;
+  mix-blend-mode:hard-light;opacity:calc(.108 * var(--desk-in))
+}
+/* Keep the portrait fixed when tabbing through the links. */
+.hero,.portrait{overflow:clip}
+.pin{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);min-width:42px;min-height:42px;transform:translate(-50%,-50%);z-index:1;cursor:pointer;outline:none;opacity:var(--pins)}
+.pin:is(:hover,:focus-visible){z-index:3}
+.pin-core,.pin-core:before,.pin-core:after{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none
+}
+.pin-core{
+  width:clamp(18px,1.35vw,25px);aspect-ratio:1;
+  color:var(--cream);filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);
+  transition:transform .23s,color .2s
+}
+.pin-core:before,.pin-core:after{content:"";background:currentColor}
+.pin-core:before{width:100%;height:2.5px}
+.pin-core:after{width:2.5px;height:100%}
+.pin[data-item=souris] .pin-core{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 1.5px #000)}
+.pin:is(:hover,:focus-visible) .pin-core{transform:translate(-50%,-50%) scale(1.2) rotate(90deg);color:var(--accent)}
+.pin:focus-visible .pin-core{outline:2px solid white;outline-offset:6px}
+.pin-label{
+  font-size:.875rem;line-height:1.2;text-transform:uppercase;
+  position:absolute;left:50%;bottom:calc(50% + clamp(19px,1.85vw,32px));
+  transform:translate(var(--label-x,-50%),7px) rotate(-5deg);white-space:nowrap;pointer-events:none;
+  color:var(--ink);padding:.35em .76em;isolation:isolate;
+  opacity:0;transition:transform .19s,opacity .19s;letter-spacing:.015em;font-weight:840
+}
+.pin-label:before{
+  content:"";position:absolute;inset:0;z-index:-1;background:var(--cream);
+  transform:skewX(-11deg);border-left:4px solid var(--accent)
+}
+.pin:is(:hover,:focus-visible) .pin-label{opacity:1;transform:translate(var(--label-x,-50%),0) rotate(-5deg)}
+.pin[data-item=ecouteurs]{--lead:clamp(23px,2.4vw,36px)}
+.pin[data-item=ecouteurs]:before{content:"";position:absolute;right:calc(50% + 5px);top:50%;height:1px;width:calc(var(--lead) - clamp(14px,1vw + 3px,21px));background:#fff3dabd;box-shadow:0 1px 3px #0008}
+.pin[data-item=ecouteurs] :is(.pin-core,.pin-label){left:calc(50% - var(--lead))}
+.pin[data-item=ecouteurs]:after{content:"";position:absolute;left:calc(50% - var(--lead));top:50%;transform:translate(-50%,-50%);width:38px;height:40px}
+.pin[data-item=fauteuil] .pin-label{bottom:auto;top:calc(50% + 28px)}
+.pin[data-item=pc] .pin-label{left:22%}
+.pin[data-item=bureau] .pin-label{left:44%}
+@media(max-aspect-ratio:3/2){
+ .pin:is([data-item=ecran],[data-item=bureau]){--label-x:calc(-100% + 14px)}
+ .pin[data-item=fauteuil]{--label-x:-14px}
+}
+@media(max-aspect-ratio:6/5){
+ .studio-plate{mask-image:linear-gradient(transparent,#000 6%,#000 92%,transparent),linear-gradient(to right,transparent,#000 5%,#000 96%,transparent)}
+}
+@media(max-width:760px){
+ .pin-core{width:18px}
+ .pin-label{font-size:.77rem}
+}
+@media(max-width:600px){
+ .pin-core{width:16px}
+ .pin[data-item=ecouteurs]{--lead:18px}
+ .pin[data-item=clavier]{transform:translate(-47%,-58%)}
+ .pin[data-item=souris]{transform:translate(-60%,-40%)}
+ .pin[data-item=fauteuil]{transform:translate(-39%,-50%)}
+ .pin[data-item=bureau]{transform:translate(-72%,-50%)}
+ .pin[data-item=pc]{transform:translate(-50%,-50%)}
+ .pin[data-item=ecran]{transform:translate(-63%,-50%)}
+}
+@media(hover:none){.pin:not(:focus-visible) .pin-label{display:none}}
+@media(min-width:761px) and (max-height:950px){.menu-surface{gap:1.8rem}.menu-surface nav{font-size:min(8vw,9.3svh);line-height:1}}
+@media(max-width:760px){.menu-surface nav{font-size:min(9.6vw,8.6svh)}}
+
+/* On tall screens the desk is a panorama. Scale and move the whole scene,
+   including the original face and links, in the same camera coordinates. */
+.studio-mobile,.paper .studio-word{display:none}
+@media (max-aspect-ratio:7/10) and (min-height:465px){
+  .hero{
+    --desk-h:min(132vw,60svh);
+    --desk-mid:51svh;
+    --space:calc((100svh - var(--desk-h)) / 2)
+  }
+  .portrait{
+    --between:calc(var(--progress) - var(--expand));
+    --photo-h:calc(var(--height) * (1 - var(--progress)) + var(--lock) * var(--between) + var(--desk-h) * .5973145 * var(--expand));
+    --photo-y:calc(var(--top) * (1 - var(--progress)) + var(--rest-y) * var(--between) + (var(--desk-mid) - .47753906 * var(--desk-h)) * var(--expand));
+    /* At rest the centre is at 48.4% of the photograph, between face and mic. */
+    --photo-x:calc(50% - var(--shift,0%) * (1 - var(--progress)) - .144555 * var(--desk-h) * var(--expand))
+  }
+  .hero .desktop-scene{
+    translate:calc(var(--pan-x,0px) * var(--expand)) 0
+  }
+  .studio-imprint{display:none}
+  .studio-plate{mask-image:linear-gradient(transparent,#000 6%,#000 95%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+  .desktop-scene:not([inert]){cursor:grab}
+  .portrait.is-dragging,.portrait.is-dragging *{cursor:grabbing}
+  .portrait.is-sliding .desktop-scene:not([inert]){transition:translate .38s cubic-bezier(.2,.8,.25,1)}
+  :is(.hero.opening-desk,.paper) .portrait:after{
+    opacity:1;background:linear-gradient(transparent calc(var(--desk-mid) + var(--desk-h) * .47),var(--night) calc(var(--desk-mid) + var(--desk-h) * .52),transparent)
+  }
+  .hero .pin{min-width:44px;min-height:44px}
+  .hero .pin.is-cropped:not(:focus-visible){opacity:0;pointer-events:none}
+  .hero .pin[data-item=clavier]{transform:translate(-68%,-58%)}
+  .hero .pin:is([data-item=clavier],[data-item=souris]) .pin-label{left:calc(50% - 23px)}
+  .hero .pin-core{width:17px}
+  .hero .pin-label{font-size:.875rem}
+  .hero .pin[data-item=fauteuil] .pin-label,.hero .pin[data-item=bureau] .pin-label{left:50%}
+  .studio-mobile{display:block;position:absolute;inset:0;pointer-events:none;opacity:var(--pins)}
+  .studio-mobile:not([inert]) :is(button,input,a){pointer-events:auto}
+  .studio-word,.paper .studio-word{
+    display:block;
+    position:absolute;bottom:calc(100% - var(--desk-mid) + var(--desk-h) / 2 + var(--space) * .11);
+    width:min(83vw,41svh);left:50%;transform:translateX(-50%) rotate(-4deg);
+    container-type:inline-size
+  }
+  .studio-word>span{position:absolute;top:104%;width:100%;font-size:clamp(.75rem,4.2cqw,1.125rem)}
+  .studio-word svg{display:block;width:100%}
+  .studio-word img{width:34%;position:absolute;right:-2%;top:43%;transform:rotate(-4deg)}
+  .studio-pan{
+    display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,5vw,36px);
+    position:absolute;left:50%;top:calc(var(--desk-mid) + var(--desk-h) / 2 + var(--space) * .31);
+    transform:translate(-50%,-50%);width:min(86vw,440px)
+  }
+  .studio-pan button{
+    display:grid;place-items:center;flex:none;width:clamp(44px,6svh,56px);aspect-ratio:1;
+    color:var(--cream);transition:opacity .2s,color .2s
+  }
+  .studio-pan button:disabled{opacity:.35;cursor:default}
+  .studio-pan button:enabled:is(:active,:focus-visible){color:var(--accent)}
+  .studio-pan svg{width:22px;stroke:currentColor;fill:none;stroke-width:3}
+  .studio-pan input{
+    min-width:0;flex:1;height:44px;appearance:none;margin:0;
+    background:
+      repeating-linear-gradient(to right,#ffe9d97a 0 1px,transparent 1px 10%) left center/100% 14px no-repeat,
+      repeating-linear-gradient(to right,#ffe9d959 0 1px,transparent 1px 2%) left center/100% 7px no-repeat;
+    cursor:ew-resize;touch-action:pan-y
+  }
+  .studio-pan input::-webkit-slider-thumb{appearance:none;width:6px;height:26px;transform:skewX(-11deg);background:var(--accent)}
+  .studio-pan input::-moz-range-thumb{border:0;border-radius:0;width:5px;height:26px;transform:skewX(-11deg);background:var(--accent)}
+  .studio-kit{
+    position:absolute;bottom:max(1.7svh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    font-size:.875rem;letter-spacing:.065em;white-space:nowrap;line-height:1;font-weight:760;text-transform:uppercase;
+    min-height:44px
+  }
+  .studio-kit svg{color:var(--accent)}
+}
+@media (max-aspect-ratio:7/10) and (max-height:620px){
+  .hero{--desk-h:min(132vw,55svh);--desk-mid:52svh}
+  .studio-word{width:39svh;margin-bottom:.75svh}
+  .studio-kit{bottom:4px;flex-direction:row}
+}
+
+/* Use the exact same framing on the two sheets and on the live poster. */
+.paper{
+  --progress:1;--expand:1;--desk-in:1;
+  --auto-focus:1;--backdrop:1;--window:0%;--cover-fade:0;--pins:0;
+  position:absolute;inset:0;overflow:clip;z-index:3;pointer-events:none
+}
+.paper-piece,.paper-cut,.paper-print{position:absolute;inset:0}
+.paper-cut,.paper-print{background:var(--night)}
+.paper-piece,.paper-print{will-change:transform}
+.paper .focused{opacity:1;clip-path:none;mask-image:none;transition:none}
+.hero.opening-desk .paper-cut,.hero.opening-desk .paper-piece:first-child{visibility:hidden}
+.paper canvas{display:block;position:absolute;left:0;width:100%;max-width:none}
+@media(prefers-reduced-motion:reduce){.paper{display:none}}
+

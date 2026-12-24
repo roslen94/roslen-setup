@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="500" height="400">
+ <defs>
+  <linearGradient id="top" x1="0" x2=".4" y1="0" y2="1">
+   <stop stop-color="#6b5546"/><stop offset=".45" stop-color="#453329"/><stop offset="1" stop-color="#30231e"/>
+  </linearGradient>
+  <linearGradient id="leg">
+   <stop stop-color="#403e3f"/><stop offset=".55" stop-color="#292929"/><stop offset=".6" stop-color="#141415"/><stop offset="1" stop-color="#171619"/>
+  </linearGradient>
+  <pattern id="grain" width="220" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(13)">
+   <path d="M0 1h220M0 6h133m12-1h75M0 9h43l50-2 80 2h47" stroke="#ffd398" stroke-width=".58" fill="none"/>
+   <path d="M0 2h93l36 1h91M0 11h220" stroke="#1b1311" fill="none" stroke-width="1.6"/>
+  </pattern>
+  <g id="foot">
+   <path d="M0 0h19l-2 185-8 3-7-2Z" fill="url(#leg)"/>
+   <path d="m3 186 7 2 6-2v4l-6 2-7-1Z" fill="#131316"/>
+  </g>
+ </defs>
+ <use href="#foot" x="170" y="29"/>
+ <use href="#foot" x="447" y="92"/>
+ <use href="#foot" x="31" y="119"/>
+ <use href="#foot" x="301" y="185"/>
+ <path fill="#1e1b19" d="m29 110 292 69 138-85v18l-138 89-292-72Z"/>
+ <path fill="#1b1612" d="m6 110 161-96 327 64v19L321 198 6 127Z"/>
+ <path fill="#38271e" d="m6 110 315 70v18L6 127Z"/>
+ <path fill="url(#top)" d="m6 110 160-97 328 65-173 102Z"/>
+ <path fill="url(#grain)" d="m6 110 160-97 328 65-173 102Z" opacity=".19"/>
+ <path d="m6 110 315 70L494 78" stroke="#c99f77" stroke-opacity=".6" stroke-width="1.5" fill="none"/>
+</svg>
