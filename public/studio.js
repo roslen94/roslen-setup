@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+siteReady.then(t=>{
   const find = s => document.querySelector(s);
   const scene = find('.desktop-scene');
   // The browser's native lazy threshold can include almost the entire
@@ -40,6 +40,16 @@
     {id:'fauteuil', label:'Fauteuil', name:'Mon fauteuil', spot:[215,435,166,290], product:amazon('A0abS6N28')},
     {id:'bureau', label:'Bureau', name:'Mon bureau', spot:[1385,883,156,100], product:amazon('B0bAMxvRl')}
   ];
+  const keys={ecran:'screen',souris:'mouse',clavier:'keyboard',tapis:'pad',ecouteurs:'ears',
+    micro:'mic',pc:'pc',fauteuil:'chair',bureau:'desk',processeur:'cpu',graphique:'gpu',memoire:'ram'};
+  for(const item of items){
+    item.label=t[keys[item.id]];
+    if(t.lang!=='fr'){
+      item.name=item.label;
+      for(const part of item.parts||[])part.name=t[keys[part.id]];
+    }
+    if(item.parts)item.product.href='?setup=pc&lang='+t.lang+'#materiel';
+  }
   function productLink({href,affiliate}){
     const link=document.createElement('a');
     link.href=href;
@@ -64,8 +74,8 @@
       li.dataset.gear=id;
       const link=productLink(url);
       link.className='kit-product';
-      const action=url.affiliate?'Voir':'Voir sur roslen.live';
-      link.setAttribute('aria-label',action+' — '+name+' (nouvel onglet)');
+      const action=t.view;
+      link.setAttribute('aria-label',action+' — '+name+' ('+t.newTab+')');
       const photo=document.createElement('img');
       photo.alt='';
       photo.decoding='async';
@@ -92,7 +102,7 @@
         row.hidden=group!=='tout'&&row.dataset.group!==group;
         if(!row.hidden)count++;
       }
-      status.textContent=count+' produits affichés';
+      status.textContent=t.products+' · '+count;
     }
     filters.addEventListener('click',event=>{
       const button=event.target.closest('button[data-filter]');
@@ -101,13 +111,15 @@
     if(new URLSearchParams(location.search).get('setup')==='pc')showGroup('pc');
   }
   setupCatalogue();
+  t.restoreAnchor?.();
+  if(['settings','setup','contact'].includes(location.hash.slice(1)))find('.gear').classList.add('in-range');
   items.forEach(item => {
     const [x,y,w,h]=item.spot;
     const pin=productLink(item.product);
     pin.className='pin';
     pin.dataset.item=item.id;
-    const hint=item.parts?'Voir les composants':item.product.affiliate?'Lien affilié Amazon':'Matériel sur roslen.live';
-    pin.setAttribute('aria-label',item.name+'. '+hint+', nouvel onglet');
+    const hint=item.parts?t.view+' · '+t.pc:t.affiliate+' Amazon';
+    pin.setAttribute('aria-label',item.name+' · '+hint+' · '+t.newTab);
     pin.innerHTML='<span class="pin-core"></span><span class="pin-label">'+item.label+'</span>';
     for (const [k,v] of Object.entries({x:x/W,y:y/H,w:w/W,h:h/H})) pin.style.setProperty('--'+k,(v*100)+'%');
     scene.append(pin);
@@ -134,7 +146,7 @@
     viewport.style.setProperty('--pan-x',(-ratio*(ratio<0?left:right))+'px');
     prev.disabled=ratio===-1;
     next.disabled=ratio===1;
-    range.setAttribute('aria-valuetext',ratio===0?'Centre':Math.round(Math.abs(ratio)*100)+' % à '+(ratio<0?'gauche':'droite'));
+    range.setAttribute('aria-valuetext',ratio===0?t.center:(ratio<0?t.left:t.right)+' '+Math.round(Math.abs(ratio)*100)+' %');
   }
   function reset(){
     cancelAnimationFrame(panFrame);
@@ -143,7 +155,7 @@
     viewport.classList.remove('is-dragging','is-sliding');
     viewport.style.removeProperty('--pan-x');
     range.value='0';
-    range.setAttribute('aria-valuetext','Centre');
+    range.setAttribute('aria-valuetext',t.center);
     prev.disabled=next.disabled=false;
   }
   prev.addEventListener('click',()=>pan(range.valueAsNumber>0?0:-100,true));
@@ -217,5 +229,5 @@
   }
   if('ResizeObserver' in window)new ResizeObserver(resizePan).observe(viewport);
   else window.addEventListener('resize',resizePan);
-})();
+});
 

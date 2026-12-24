@@ -10,14 +10,48 @@
   <link rel="preload" href="archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="sourire.webp" as="image" fetchpriority="high">
   <link rel="preload" href="focus.webp" as="image">
+  <script>
+    const localeRequest=(()=>{
+      const names={"en":"English","fr":"Français","sv":"Svenska","it":"Italiano","es":"Español","de":"Deutsch","pl":"Polski","ja":"日本語","nl":"Nederlands","pt-BR":"Português (Brasil)","ko":"한국어","tr":"Türkçe","ar":"العربية","id":"Bahasa Indonesia","th":"ไทย","vi":"Tiếng Việt","zh-Hans":"简体中文","hi":"हिन्दी","fil":"Filipino","ms":"Bahasa Melayu","ur":"اردو"};
+      const codes=Object.keys(names);
+      function match(input){
+        const code=String(input||'').replace('_','-').split('-')[0].toLowerCase();
+        return codes.find(lang=>lang.split('-')[0]===code || (lang==='fil' && code==='tl'));
+      }
+      const query=new URLSearchParams(location.search).get('lang');
+      let saved;
+      try{saved=localStorage.getItem('roslen.language')}catch{}
+      const manual=query==='auto'?null:match(query)||match(saved);
+      const browser=[...(navigator.languages||[]),navigator.language].map(match).find(Boolean);
+      const geo=!manual && /^(www\.)?roslen\.live$/.test(location.hostname);
+      const file=lang=>'lang-'+lang+'.json?v=intl47';
+      const request=async path=>{
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),3000);
+        try{
+          const res=await fetch(path,{signal:controller.signal});
+          if(!res.ok)throw Error('Locale');
+          const data=await res.json();
+          if(!codes.includes(data.lang)||!data.confirm)throw Error('Locale');
+          return data;
+        }finally{clearTimeout(timer)}
+      };
+      document.documentElement.classList.add('translating');
+      const direct=()=>request(file(manual||browser||'en'));
+      const data=(geo ? request('l10n/'+file(browser||'default')).catch(direct) : direct()).catch(()=>null);
+      return {data,names,manual};
+    })();
+  </script>
   <link rel="stylesheet" href="style.css?v=mobile46">
   <link rel="stylesheet" href="studio.css?v=mobile46">
   <link rel="stylesheet" href="materiel.css?v=fauteuil42">
   <link rel="stylesheet" href="finders.css?v=souris41">
-  <script defer src="finders.js?v=souris41"></script>
+  <link rel="stylesheet" href="languages.css?v=intl47">
+  <script defer src="languages.js?v=intl47"></script>
+  <script defer src="finders.js?v=intl47"></script>
   <script defer src="paper.js?v=mobile46"></script>
-  <script defer src="app.js?v=mobile46"></script>
-  <script defer src="studio.js?v=mobile46"></script>
+  <script defer src="app.js?v=intl47"></script>
+  <script defer src="studio.js?v=intl47"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -259,7 +293,7 @@
               <span class="tool-input"><input id="psa-start-sens" type="text" inputmode="decimal" placeholder="0,237" maxlength="12" autocomplete="off" required aria-describedby="psa-start-help"></span>
             </label>
             <label for="psa-dpi">DPI
-              <span class="tool-input"><input id="psa-dpi" type="number" inputmode="numeric" min="100" max="32000" step="1" value="800" required></span>
+              <span class="tool-input"><input id="psa-dpi" type="text" inputmode="numeric" maxlength="12" value="800" required></span>
             </label>
           </div>
           <p id="psa-start-help">Entre la sensibilité affichée en jeu et le DPI de ta souris.</p>
@@ -333,7 +367,16 @@
 
   <dialog id="menu" aria-label="Menu">
     <div class="menu-surface">
-      <div class="dialog-row"><img src="rr.png" width="58" height="52" alt="Roslen"><button data-close class="round close" aria-label="Fermer le menu" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+      <div class="dialog-row">
+        <img src="rr.png" width="58" height="52" alt="Roslen">
+        <label class="language-switch">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+          </svg>
+          <select id="language" aria-label="Langue"></select>
+        </label>
+        <button data-close class="round close" aria-label="Fermer le menu" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      </div>
       <nav aria-label="Navigation principale">
         <a href="#accueil">Accueil</a><a href="#reseaux">Réseaux</a><a href="#studio">Mon setup</a><a href="#materiel">Mon matériel</a><a href="#mouse-finder">Ta souris</a><a href="#psa-finder">Ta sensi</a><a href="#setup">Réglages</a><a href="#contact">Contact</a>
       </nav>

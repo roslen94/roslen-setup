@@ -1,8 +1,11 @@
 'use strict';
-(() => {
+siteReady.then(t=>{
+  const normalize=value=>value.trim()
+    .replace(/[٠-٩۰-۹०-९๐-๙]/g,c=>String(c.charCodeAt(0)-[0x0e50,0x966,0x6f0,0x660].find(n=>c.charCodeAt(0)>=n)))
+    .replace(/[٫,]/g,'.');
   const get=id=>document.getElementById(id);
   const decimal=value=>{
-    const clean=value.trim().replace(',','.');
+    const clean=normalize(value);
     return /^(?:\d+|\d*\.\d+)$/.test(clean)?Number(clean):NaN;
   };
   // Match the nine size/grip combinations and the product links on roslen.live.
@@ -40,15 +43,15 @@
     event.preventDefault();
     const length=decimal(hand.value);
     const grip=mouseForm.elements.grip.value;
-    if(!(length>=10 && length<=27) || !/^\d+(?:[.,]\d{1,2})?$/.test(hand.value.trim())){
-      mouseError.textContent='Indique la longueur de ta main de 10 à 27 cm, avec deux décimales maximum.';
+    if(!(length>=10 && length<=27) || !/^\d+(?:[.]\d{1,2})?$/.test(normalize(hand.value))){
+      mouseError.textContent=t.handError;
       mouseError.hidden=false;
       hand.setAttribute('aria-invalid','true');
       hand.focus();
       return;
     }
     if(!grip){
-      mouseError.textContent='Choisis ta prise en main pour obtenir ta recommandation.';
+      mouseError.textContent=t.gripError;
       mouseError.hidden=false;
       mouseForm.querySelector('input[type=radio]').focus();
       return;
@@ -70,7 +73,7 @@
   // Preserve the full-precision base between rounds. Only format for display and copying.
   const factors=[[.5,1.5],[.5,1.5],[.6,1.4],[.7,1.3],[.8,1.2],[.9,1.1],[.95,1.05]];
   const format=value=>value.toFixed(5).replace(/0+$/,'').replace(/\.$/,'');
-  const display=value=>format(value).replace('.',',');
+  const display=value=>t.format(Number(format(value)));
   const start=get('psa-start-form'),sens=get('psa-start-sens'),dpiInput=get('psa-dpi');
   const title=get('psa-round-label'),round=get('psa-round-panel'),finish=get('psa-finish');
   const sensTool=get('psa-finder').querySelector('.sens-tool');
@@ -87,7 +90,7 @@
     finish.hidden=!complete;
     reset.parentElement.hidden=!active;
     back.hidden=index===0;
-    back.textContent=complete?'Dernière manche':'Manche précédente';
+    back.textContent=complete?t.last:t.previous;
     feedback.textContent='';
     manual.hidden=true;
     error.hidden=true;
@@ -96,22 +99,22 @@
       tick.classList.toggle('current',active&&i===index);
     });
     if(!active){
-      title.textContent='Test PSA';
-      get('psa-current-base').textContent='7 manches';
+      title.textContent=t.psa;
+      get('psa-current-base').textContent=t.rounds;
       sens.focus({preventScroll:true});
       return;
     }
     if(complete){
       values={final:base};
-      title.textContent='Ta sensi estimée';
+      title.textContent=t.estimate;
       get('psa-current-base').textContent='7 / 7';
       get('psa-final-value').textContent=display(base);
-      get('psa-final-dpi').textContent=dpi+' DPI · '+(base*dpi).toLocaleString('fr-FR',{maximumFractionDigits:2})+' eDPI';
+      get('psa-final-dpi').textContent=dpi+' DPI · '+(base*dpi).toLocaleString(t.lang,{maximumFractionDigits:2,numberingSystem:'latn'})+' eDPI';
     }else{
       const [low,high]=factors[index];
       values={low:base*low,high:base*high};
-      title.textContent='Manche '+(index+1)+' / 7';
-      get('psa-current-base').textContent='Base '+display(base);
+      title.textContent=t.round+' '+(index+1)+' / 7';
+      get('psa-current-base').textContent=t.base+' '+display(base);
       get('psa-low').textContent=display(values.low);
       get('psa-high').textContent=display(values.high);
     }
@@ -126,12 +129,13 @@
   });
   start.addEventListener('submit',event=>{
     event.preventDefault();
-    const initial=decimal(sens.value),nextDpi=Number(dpiInput.value);
+    const digits=normalize(dpiInput.value);
+    const initial=decimal(sens.value),nextDpi=/^\d+$/.test(digits)?Number(digits):NaN;
     const invalidSens=!(initial>.001 && initial<=10);
     if(invalidSens || !Number.isInteger(nextDpi) || nextDpi<100 || nextDpi>32000){
       const field=invalidSens?sens:dpiInput;
       error.hidden=false;
-      error.textContent=invalidSens?'Entre une sensibilité supérieure à 0,001 et inférieure ou égale à 10.':'Entre un DPI entier entre 100 et 32 000.';
+      error.textContent=invalidSens?t.sensError:t.dpiError;
       field.setAttribute('aria-invalid','true');
       field.focus();
       return;
@@ -167,14 +171,14 @@
         await navigator.clipboard.writeText(value);
         if(snapshot!==revision)return;
         manual.hidden=true;
-        feedback.textContent='Sensi copiée ('+value+').';
+        feedback.textContent=t.copied+' ('+display(Number(value))+')';
       }catch{
         if(snapshot!==revision)return;
-        feedback.textContent='Copie cette valeur dans Valorant.';
+        feedback.textContent=t.manual;
         manual.value=value;
         manual.hidden=false;
         manual.select();
       }
     });
   });
-})();
+});

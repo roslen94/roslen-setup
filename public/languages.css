@@ -1,0 +1,83 @@
+@font-face{font-family:RoslenArabic;src:url('noto-arabic.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang="ar"],html[lang="ur"]{--script:RoslenArabic}
+@font-face{font-family:RoslenDevanagari;src:url('noto-devanagari.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang="hi"]{--script:RoslenDevanagari}
+@font-face{font-family:RoslenThai;src:url('noto-thai.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang="th"]{--script:RoslenThai}
+@font-face{font-family:RoslenJP;src:url('noto-jp.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang="ja"]{--script:RoslenJP}
+@font-face{font-family:RoslenKR;src:url('noto-kr.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang="ko"]{--script:RoslenKR}
+@font-face{font-family:RoslenSC;src:url('noto-sc.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang="zh-Hans"]{--script:RoslenSC}
+body{font-family:Archivo,var(--script,Arial),Arial,sans-serif}
+.translating :is(.role,.hero-bar,.networks,.section,.signoff-mail span){visibility:hidden}
+.dialog-row{gap:12px}
+.dialog-row img,.dialog-row .round{flex:none}
+.language-switch{
+  display:flex;align-items:center;position:relative;margin-inline-start:auto;
+  color:var(--cream);min-width:0;max-width:min(100%,18rem)
+}
+.language-switch svg{position:absolute;inset-inline-start:13px;color:var(--accent);pointer-events:none}
+.language-switch:after{content:'';position:absolute;inset-inline-end:16px;width:7px;height:7px;transform:rotate(45deg) translate(-1px,-1px);border:solid currentColor;border-width:0 2px 2px 0;pointer-events:none}
+.language-switch select{
+  appearance:none;border-radius:var(--round);cursor:pointer;min-width:0;max-width:100%;
+  color:inherit;background:#14120f;border:1px solid #fff5;font:inherit;font-weight:650;
+  padding:0 39px;min-height:46px;line-height:1.55;text-overflow:ellipsis
+}
+.language-switch select:hover,.language-switch select:focus-visible{border-color:var(--accent)}
+.language-switch option{font-family:system-ui,sans-serif;background:#14120f;color:var(--cream)}
+.menu-surface nav{width:100%;overflow-wrap:anywhere}
+.menu-surface nav a{max-width:100%}
+html:not([lang=fr]) :is(.kit-head,.kit-filters,.sens-heading){flex-wrap:wrap}
+html:not([lang=fr]) :is(.gear-title,.settings,.finder-head,.sens-guide,.sens-fields>*,.kit-head .display){min-width:0;max-width:100%}
+html:not([lang=fr]) .section .display{white-space:nowrap;line-height:.96}
+html:not([lang=fr]) .hero-title .role{white-space:nowrap;gap:.7em}
+html:not([lang=fr]) :is(.btn,.grip-choice small,.kit-product h3,.sens-fields label,dt,.sens-option>span){overflow-wrap:anywhere}
+html:not([lang=fr]) .btn{white-space:normal;line-height:1.25;text-align:center;padding-block:.5em}
+html:not([lang=fr]) .grip-choice small{text-align:center}
+html:not([lang=fr]) .kit-product h3{line-height:1.15;text-align:center}
+html:not([lang=fr]) .settings dd{white-space:nowrap}
+html:not([lang=fr]) .sens-fields label{display:flex;flex-direction:column;justify-content:space-between}
+html:not([lang=fr]) .sens-navigation{flex-wrap:wrap}
+html:not([lang=fr]) .sens-heading>span{white-space:normal}
+html:not([lang=fr]) .finder-kicker{white-space:normal}
+html:not([lang=fr]) .north a{gap:.23em}
+html:not([lang=fr]) .north span{letter-spacing:0;gap:.55em}
+html:is([dir=rtl],[lang=hi],[lang=th],[lang=ja],[lang=ko],[lang="zh-Hans"]) :is(.display,.menu-surface nav,.kit-product h3,.btn,.role,.finder-kicker,.studio-kit,.studio-word>span,.tool-label,.sens-heading h3,.pin-label,.focus-switch,.grip-choice small,.scroll,.signoff-mail span){
+  letter-spacing:normal;line-height:1.24
+}
+html:is([dir=rtl],[lang=hi],[lang=th]) :is(.display,.menu-surface nav,.kit-product h3,.tool-label,.btn,.pin-label,.focus-switch){
+  line-height:1.4
+}
+html:is([dir=rtl],[lang=hi],[lang=th]) .menu-surface nav{font-size:min(7.5vw,5.3svh)}
+html:is([dir=rtl],[lang=hi],[lang=th]) .section .display{line-height:1.26}
+html:is([lang=ja],[lang=ko],[lang="zh-Hans"],[lang=vi]) .section .display{line-height:1.13}
+html:is([dir=rtl],[lang=hi],[lang=th]) .grip-choice small{line-height:1.55}
+html:is([dir=rtl],[lang=hi],[lang=th]) :is(p,summary,.sens-option>span){line-height:1.65}
+html[lang=vi] :is(.display,.menu-surface nav){line-height:1.14;letter-spacing:-.04em}
+html[dir=rtl] :is(.hero-track,.header,.signoff-mail,.mail,.tool-input,.settings dd,.sens-option strong,#psa-final-value,#psa-final-dpi,#code){direction:ltr}
+html[dir=rtl] :is(.role,.studio-kit,.pin-label,.focus-switch,.signoff-mail span,#setup-type){direction:rtl}
+html[dir=rtl] .menu-surface nav a:hover{transform:translateX(-1vw)}
+html[dir=rtl] .hand-guide{margin:0;margin-inline-start:auto}
+html[dir=rtl] .signoff-mail span{letter-spacing:0}
+html[dir=rtl] .grip-choice strong{direction:ltr}
+html[dir=rtl] .mouse-finder{background-position:center}
+@media(max-width:760px){
+  .dialog-row img{width:42px}
+  .language-switch{max-width:calc(100% - 112px)}
+  .language-switch select{padding-inline:34px;font-size:1rem}
+  .language-switch svg{inset-inline-start:9px}
+  html:not([lang=fr]) .menu-surface nav{font-size:min(7.8vw,6.6svh)}
+  html:not([lang=fr]) .kit-head .display{width:100%}
+  html:not([lang=fr]) .kit-filters{gap:6px}
+  html:not([lang=fr]) .kit-filters button{padding-inline:11px}
+  html:not([lang=fr]) .gear .copy-buttons button{padding-inline:8px}
+  html:not([lang=fr]) .sens-option .btn{padding-inline:4px}
+  html:not([lang=fr]) .measure-line .tool-input{padding-inline:9px}
+  html:not([lang=fr]) .hero-bar .focus-switch{padding-inline:14px}
+  html:not([lang=fr]) .hero.framed .focus-switch{padding:0}
+  html:not([lang=fr]) .north a{font-size:min(4.5vw,3.8svh)}
+  html:not([lang=fr]) .north span{font-size:clamp(.65rem,3.04vw,.78rem)}
+  html:not([lang=fr]) .studio-kit{font-size:.8rem}
+}

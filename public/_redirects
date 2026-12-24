@@ -1,0 +1,59 @@
+# Use a matching browser preference first in multilingual countries.
+/l10n/lang-fr.json /lang-fr.json 200 Country=CA,BE,CH,LU,DZ,MA,TN,LB,CM,MU,MG,DJ,HT,VU
+/l10n/lang-en.json /lang-en.json 200 Country=CA,IN,PK,PH,MY,SG,ZA,AE,HK,CM,NG,IE,BN,MU,MT,QA,KW,IL,BH,NP,KE,GH,UG,TZ,BW,NA,FJ,LK,BD
+/l10n/lang-nl.json /lang-nl.json 200 Country=BE
+/l10n/lang-it.json /lang-it.json 200 Country=CH
+/l10n/lang-de.json /lang-de.json 200 Country=BE,LU,CH,IT
+/l10n/lang-ar.json /lang-ar.json 200 Country=DZ,MA,TN,IL,TD,DJ,EH,KM
+/l10n/lang-ms.json /lang-ms.json 200 Country=SG,BN
+/l10n/lang-es.json /lang-es.json 200 Country=US,BZ,PR
+/l10n/lang-ur.json /lang-ur.json 200 Country=IN
+/l10n/lang-zh-Hans.json /lang-zh-Hans.json 200 Country=SG,MY,HK,MO,TW
+/l10n/lang-sv.json /lang-sv.json 200 Country=FI
+/l10n/lang-hi.json /lang-hi.json 200 Country=NP
+/l10n/lang-tr.json /lang-tr.json 200 Country=CY
+/l10n/lang-fil.json /lang-fil.json 200 Country=PH
+# A country rewrite changes only the dictionary, never the page or its query.
+/l10n/:file /lang-fr.json 200 Country=FR,MC,GP,MQ,RE,GF,PF,NC,YT,BL,MF,PM,WF,BE,LU,BJ,BF,CI,ML,NE,SN,TG,GN,GA,CG,CD,CM,TD,CF,BI,MG,HT,MU,KM,SC,DJ
+/l10n/:file /lang-en.json 200 Country=GB,IE,US,CA,AU,NZ,SG,HK,ZA,NG,GH,KE,UG,TT,JM,BS,BB,BZ,MT,IM,JE,GG,GI,GU,VI,AS,MP,AG,AI,BM,DM,FJ,GD,KI,KN,KY,LC,MS,NR,PW,SB,TC,TO,TV,VC,VG,VU,WS,ZW,NA,BW,ZM
+/l10n/:file /lang-sv.json 200 Country=SE
+/l10n/:file /lang-it.json 200 Country=IT,SM,VA
+/l10n/:file /lang-es.json 200 Country=ES,MX,AR,CL,CO,EC,PE,UY,VE,BO,PY,HN,GT,SV,NI,CR,PA,CU,DO,PR,GQ
+/l10n/:file /lang-de.json 200 Country=DE,AT,CH,LI
+/l10n/:file /lang-pl.json 200 Country=PL
+/l10n/:file /lang-ja.json 200 Country=JP
+/l10n/:file /lang-nl.json 200 Country=NL,SR,AW,CW,BQ,SX
+/l10n/:file /lang-pt-BR.json 200 Country=BR,PT,AO,MZ,CV,ST,GW,TL
+/l10n/:file /lang-ko.json 200 Country=KR,KP
+/l10n/:file /lang-tr.json 200 Country=TR
+/l10n/:file /lang-ar.json 200 Country=SA,AE,DZ,MA,TN,EG,IQ,JO,KW,QA,BH,OM,YE,PS,LB,SY,SD,LY,MR,SO,EH
+/l10n/:file /lang-id.json 200 Country=ID
+/l10n/:file /lang-th.json 200 Country=TH
+/l10n/:file /lang-vi.json 200 Country=VN
+/l10n/:file /lang-zh-Hans.json 200 Country=CN,MO
+/l10n/:file /lang-hi.json 200 Country=IN
+/l10n/:file /lang-fil.json 200 Country=PH
+/l10n/:file /lang-ms.json 200 Country=MY,BN
+/l10n/:file /lang-ur.json 200 Country=PK
+/l10n/lang-en.json /lang-en.json 200
+/l10n/lang-fr.json /lang-fr.json 200
+/l10n/lang-sv.json /lang-sv.json 200
+/l10n/lang-it.json /lang-it.json 200
+/l10n/lang-es.json /lang-es.json 200
+/l10n/lang-de.json /lang-de.json 200
+/l10n/lang-pl.json /lang-pl.json 200
+/l10n/lang-ja.json /lang-ja.json 200
+/l10n/lang-nl.json /lang-nl.json 200
+/l10n/lang-pt-BR.json /lang-pt-BR.json 200
+/l10n/lang-ko.json /lang-ko.json 200
+/l10n/lang-tr.json /lang-tr.json 200
+/l10n/lang-ar.json /lang-ar.json 200
+/l10n/lang-id.json /lang-id.json 200
+/l10n/lang-th.json /lang-th.json 200
+/l10n/lang-vi.json /lang-vi.json 200
+/l10n/lang-zh-Hans.json /lang-zh-Hans.json 200
+/l10n/lang-hi.json /lang-hi.json 200
+/l10n/lang-fil.json /lang-fil.json 200
+/l10n/lang-ms.json /lang-ms.json 200
+/l10n/lang-ur.json /lang-ur.json 200
+/l10n/lang-default.json /lang-en.json 200

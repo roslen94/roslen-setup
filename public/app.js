@@ -1,4 +1,5 @@
 'use strict';
+siteReady.then(t=>{
 const q = (selector) => document.querySelector(selector);
 const qa = (selector) => [...document.querySelectorAll(selector)];
 const hero = q('.hero'), header = q('.header');
@@ -253,7 +254,7 @@ function updateScroll(time=0) {
   const next=p>.68?'#studio':'#reseaux';
   if(scrollLink.getAttribute('href')!==next){
     scrollLink.href=next;
-    scrollLink.setAttribute('aria-label',p>.68?'Afficher le setup':'Défiler vers les réseaux');
+    scrollLink.setAttribute('aria-label',p>.68?t.kit:t.networks);
   }
 }
 function onScroll(){
@@ -294,7 +295,7 @@ qa('[data-copy]').forEach(button=>{
     try{
       await navigator.clipboard.writeText(code);
       q('.fallback').hidden=true;
-      label.textContent='Copié !';
+      label.textContent=t.copied;
       clearTimeout(reset);
       reset=setTimeout(()=>{label.textContent=initial},2100);
     }catch{
@@ -313,3 +314,4 @@ const reveal=new IntersectionObserver(entries=>{
 qa('.reveal').forEach(el=>reveal.observe(el));
 document.documentElement.classList.add('js');
 onScroll();
+});
