@@ -12,7 +12,7 @@ const networkStop = q('#reseaux'), track = q('.hero-track');
 const deskStop=q('#studio'), desk=q('.desktop-scene'), bar=q('.hero-bar');
 
 // Only the desktop cover blends into the unprinted desk before the tear.
-// On phones the first gesture leaves a full stop to fetch and decode it.
+// Phones fetch the desk on the first scroll, without holding up the gesture.
 const phoneCover=matchMedia('(max-width:760px) and (orientation:portrait) and (min-height:465px)');
 const plate=desk.querySelector('.studio-photo');
 let preparing=false,deskReady=false;
@@ -101,65 +101,6 @@ focusSwitch.addEventListener('click',()=>pinFocus(!pinned));
 window.addEventListener('keydown',e=>{if(e.key==='Escape' && !q('dialog[open]'))pinFocus(false)});
 window.addEventListener('blur',endHover);
 window.addEventListener('resize',endHover);
-// A single long gesture can reach the social frame or the desk, never
-// skip across them. From the desk onward scrolling is completely native.
-function createIntroStops() {
-  let position=trackPosition();
-  let destination=null, parkedAt=null, lastWheel=-Infinity;
-  function brake(e) {
-    if(e.deltaY>0 && !e.ctrlKey && e.cancelable && !q('dialog[open]')) e.preventDefault();
-  }
-  function release() {
-    if(parkedAt!==null) window.removeEventListener('wheel',brake);
-    parkedAt=null;
-    destination=null;
-    lastWheel=-Infinity;
-  }
-  function begin() {
-    release();
-    if(position<metrics.social-1)destination='social';
-    else if(position<metrics.studio-1)destination='studio';
-  }
-  window.addEventListener('wheel',e=>{
-    if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || q('dialog[open]')) return;
-    if(e.deltaY<0){release();return}
-    const now=performance.now();
-    // Inertia can last much longer than the initial swipe. A quiet interval
-    // AND a new wheel event are required. No timer ever advances the page.
-    if(now-lastWheel>220 && (parkedAt===null || now-parkedAt>=450)) begin();
-    lastWheel=now;
-  },{passive:true});
-  window.addEventListener('touchstart',e=>{
-    if(e.touches.length===1 && !q('dialog[open]')) begin();
-  },{passive:true});
-  window.addEventListener('keydown',e=>{
-    if(e.repeat || e.defaultPrevented || q('dialog[open]')) return;
-    if(['ArrowDown','PageDown',' '].includes(e.key) && !e.shiftKey) begin();
-    else if(['ArrowUp','PageUp','Home','End','Tab',' '].includes(e.key)) release();
-  });
-  // An explicit link or history navigation always takes priority.
-  window.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')) release()},true);
-  window.addEventListener('popstate',release);
-  window.addEventListener('hashchange',release);
-  window.addEventListener('pageshow',release);
-  window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse') release()},{passive:true});
-
-  return y=>{
-    position=y;
-    if(!destination)return y;
-    const stop=metrics[destination];
-    if(y<stop-1)return y;
-    if(parkedAt===null){
-      parkedAt=performance.now();
-      window.addEventListener('wheel',brake,{passive:false});
-    }
-    // Keep touch momentum and large wheel deltas inside the landing frame.
-    if(y>stop+.5) window.scrollTo({top:stop,behavior:'instant'});
-    position=stop;
-    return stop;
-  };
-}
-const introStop=createIntroStops();
 
 // The paper and the interactive setup share one final camera position.
 const paper=typeof createPaper==='function' ? createPaper(q('.paper'),portrait,networks) : null;
@@ -193,7 +134,7 @@ let lastFrame='',pending=false;
 let motion=null, phase=0, inDesk=false;
 let beyondIntro=false;
 function updateScroll(time=0) {
-  const y=introStop(trackPosition());
+  const y=trackPosition();
   if(nearSignoff)updateSignoff();
   if(following && !touchStart) endHover();
   if(y>0 && y<metrics.end+metrics.height && !preparing)prepareDesk();
@@ -201,7 +142,7 @@ function updateScroll(time=0) {
   beyondIntro=y>metrics.end;
   const a=metrics.social-1,b=metrics.studio-1;
   const p=reduce.matches?Number(y>=a*.52):ramp(y,0,a);
-  const snap=!time || !paper || reduce.matches || document.hidden || y>b+metrics.height*.08 || y<a*.46;
+  const snap=!time || !paper || reduce.matches || document.hidden || y>=b+metrics.height*.5 || y<=a*.52;
   const enter=inDesk ? y>a+2 : y>=b && (snap || deskReady);
   if(snap){
     motion=null;
@@ -210,14 +151,17 @@ function updateScroll(time=0) {
   }else if(enter!==inDesk){
     inDesk=enter;
     // Run back along the same tear when a swipe reverses mid-transition.
-    const to=Number(enter);
-    const duration=(enter?960:690)*Math.abs(to-phase);
-    motion=duration?{from:phase,to,start:time,duration}:null;
+    motion=phase===Number(enter) ? null : {last:time};
   }
   if(motion){
-    const t=Math.min(1,(time-motion.start)/motion.duration);
-    phase=motion.from+(motion.to-motion.from)*t;
-    if(t>=1){phase=motion.to;motion=null}
+    // Let the paper catch up to a fast swipe. If scrolling stops, finish
+    // the tear at its normal pace without moving the page or locking input.
+    const elapsed=Math.max(0,time-motion.last);
+    motion.last=time;
+    phase=inDesk
+      ? Math.min(1,Math.max(phase+elapsed/960,ramp(y,b,b+metrics.height*.5)))
+      : Math.max(0,Math.min(phase-elapsed/690,ramp(y,a*.52,a)));
+    if(phase===Number(inDesk))motion=null;
     else onScroll();
   }
   if(!motion)paper?.stop();
@@ -250,7 +194,7 @@ function updateScroll(time=0) {
   if(bar.inert!==(setup || busy))bar.inert=setup || busy;
   if(bar.inert)touchStart=null;
   if(motion)paper.draw(phase);
-  else if(links && !reduce.matches)paper?.warm();
+  else if(preparing && !setup && p>.1 && !reduce.matches)paper?.warm();
   const next=p>.68?'#studio':'#reseaux';
   if(scrollLink.getAttribute('href')!==next){
     scrollLink.href=next;
