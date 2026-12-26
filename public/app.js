@@ -133,8 +133,64 @@ function updateSignoff(){
 let lastFrame='',pending=false;
 let motion=null, phase=0, inDesk=false;
 let beyondIntro=false;
+const unfoldMs=880;
+// Only a downward gesture across the paper seam can start a landing.
+// The deadline is set once. Momentum never extends it, and nothing
+// intercepts the wheel or touch events on the social frame.
+let gestureUntil=0, settleUntil=0, lastWheel=-Infinity, previousY=trackPosition();
+function releaseDesk(){
+  gestureUntil=settleUntil=0;
+}
+function approachDesk(fresh){
+  if(!paper || reduce.matches || menu.open)return;
+  const now=performance.now();
+  if(fresh && inDesk && phase>=paper.joined)releaseDesk();
+  // The compositor can already have moved past the seam by the time
+  // a passive wheel listener runs. Use the last rendered position.
+  if(!inDesk && !settleUntil && previousY<metrics.studio-1){
+    gestureUntil=now+1200;
+    prepareDesk();
+  }
+}
+window.addEventListener('wheel',e=>{
+  if(e.ctrlKey || Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+  const now=performance.now();
+  if(e.deltaY<0)releaseDesk();
+  else approachDesk(now-lastWheel>160);
+  lastWheel=now;
+},{passive:true});
+window.addEventListener('touchstart',e=>{
+  if(e.touches.length===1)approachDesk(true);
+  else releaseDesk();
+},{passive:true});
+window.addEventListener('touchmove',e=>{
+  if(e.touches.length===1)approachDesk(false);
+},{passive:true});
+window.addEventListener('keydown',e=>{
+  if(!e.shiftKey && ['PageDown','ArrowDown',' '].includes(e.key))approachDesk(!e.repeat);
+  else releaseDesk();
+});
+window.addEventListener('click',releaseDesk,true);
+for(const name of ['hashchange','popstate','pageshow','blur'])window.addEventListener(name,releaseDesk);
+
+function deskPosition(y,time){
+  const now=performance.now();
+  if(reduce.matches || document.hidden || menu.open || (settleUntil && (now>=settleUntil || y<metrics.studio-1)))releaseDesk();
+  if(time && now<gestureUntil && y>=metrics.studio-1){
+    gestureUntil=0;
+    settleUntil=now+unfoldMs+120;
+  }
+  // Small overruns fit entirely inside the sticky area. Only bring back
+  // a fling that would expose the next section while the paper is moving.
+  if(settleUntil && y>metrics.studio && y>metrics.end-Math.max(innerHeight,metrics.height)-2){
+    window.scrollTo({top:metrics.top+metrics.studio,behavior:'instant'});
+    return metrics.studio;
+  }
+  return y;
+}
 function updateScroll(time=0) {
-  const y=trackPosition();
+  const y=deskPosition(trackPosition(),time);
+  previousY=y;
   if(nearSignoff)updateSignoff();
   if(following && !touchStart) endHover();
   if(y>0 && y<metrics.end+metrics.height && !preparing)prepareDesk();
@@ -154,12 +210,11 @@ function updateScroll(time=0) {
     motion=phase===Number(enter) ? null : {last:time};
   }
   if(motion){
-    // Let the paper catch up to a fast swipe. If scrolling stops, finish
-    // the tear at its normal pace without moving the page or locking input.
+    // The opening runs on time alone, even for a fast wheel or swipe.
     const elapsed=Math.max(0,time-motion.last);
     motion.last=time;
     phase=inDesk
-      ? Math.min(1,Math.max(phase+elapsed/960,ramp(y,b,b+metrics.height*.5)))
+      ? Math.min(1,phase+elapsed/unfoldMs)
       : Math.max(0,Math.min(phase-elapsed/690,ramp(y,a*.52,a)));
     if(phase===Number(inDesk))motion=null;
     else onScroll();

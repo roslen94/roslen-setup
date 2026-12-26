@@ -46,11 +46,12 @@ img{display:block;max-width:100%;height:auto}
 .header.compact .brand img{filter:none}
 .header.compact .menu-btn:not(:hover){background:#11120fdf;border-color:#fff4}
 .header.compact .btn{box-shadow:0 1px 5px #0001}
-/* A second gesture reaches the fully framed poster. The sticky track
-   ends exactly there so the next scroll moves the page immediately. */
+/* Leave room for the last wheel notch. Cover the viewport even when
+   the phone's browser controls retract during the swipe. */
 .hero-track{
   --social-y:78svh;--studio-y:calc(var(--social-y) + 18px);
-  position:relative;height:calc(var(--studio-y) + 100svh)
+  --desk-rest:clamp(96px,16svh,180px);
+  position:relative;height:calc(var(--studio-y) + 100lvh + var(--desk-rest))
 }
 #reseaux,#focus,#studio{position:absolute;inset-inline:0;height:1px;pointer-events:none}
 #reseaux{top:var(--social-y)}
